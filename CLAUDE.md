@@ -36,3 +36,12 @@ Projeto_BoletimFocus/
 ### Extração e resumo
 - **Nunca inventar números**: toda mediana ou estatística citada no resumo deve estar literalmente presente no texto extraído do PDF.
 - O resumo deve ser fiel ao conteúdo do boletim, sem inferências ou projeções adicionais.
+
+## Convenções comuns a todos os pipelines
+
+@CONVENCOES-COMUNS.md
+
+Esse arquivo é uma cópia sincronizada de
+https://github.com/jmagomez/convencoes-claude. Não edite a cópia daqui: a
+próxima sincronização a sobrescreve sem avisar. Mude a fonte, e o workflow
+"Sincronizar convenções" traz a mudança de volta.
