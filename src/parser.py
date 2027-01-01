@@ -35,8 +35,10 @@ _MON_PATTERNS: dict[str, re.Pattern] = {
     "IGP-M": re.compile(r'IGP-M'),
 }
 
-YEARS  = ["2026", "2027", "2028", "2029"]
-MONTHS = ["jun/2026", "jul/2026", "ago/2026", "infl12m"]
+# Os períodos saem do cabeçalho do próprio boletim. Fixos aqui, em janeiro o
+# primeiro bloco (2027) sairia com o rótulo de 2026.
+_ANO = re.compile(r'\b20\d{2}\b')
+_MES = re.compile(r'\b[a-zç]{3}/20\d{2}\b')
 
 # Índices de "hoje" e "há 1 sem" dentro da lista de decimais extraídos por linha.
 #
@@ -85,6 +87,24 @@ def _parse_indicators(
     return result
 
 
+def _anos(lines: list[str]) -> list[str]:
+    """Quatro anos seguidos, sozinhos na linha: o cabeçalho da tabela anual."""
+    for line in lines:
+        anos = _ANO.findall(line)
+        if line.split() == anos and len(anos) == 4 and int(anos[3]) - int(anos[0]) == 3:
+            return anos
+    raise ValueError("cabeçalho de anos não encontrado: o layout do boletim mudou")
+
+
+def _meses(lines: list[str]) -> list[str]:
+    """Três meses e a inflação suavizada em 12 meses: o cabeçalho da tabela mensal."""
+    for line in lines:
+        meses = _MES.findall(line)
+        if len(meses) == 3 and "Infl. 12 m" in line:
+            return [*meses, "infl12m"]
+    raise ValueError("cabeçalho de meses não encontrado: o layout do boletim mudou")
+
+
 def _extract_date(text: str) -> str:
     m = _DATE.search(text)
     if not m:
@@ -100,6 +120,8 @@ def parse_focus(txt_path: Path) -> dict:
 
         {
             "date": "2026-06-19",
+            "years":   ["2026", ...],              # do cabeçalho da tabela anual
+            "months":  ["jun/2026", ..., "infl12m"],
             "annual":  {indicador: {ano:  {"hoje": str, "ha1sem": str, "trend": str}}},
             "monthly": {indicador: {mês:  {"hoje": str, "ha1sem": str, "trend": str}}},
         }
@@ -114,8 +136,11 @@ def parse_focus(txt_path: Path) -> dict:
     page1_lines = parts[0].splitlines() if len(parts) > 0 else []
     page2_lines = parts[1].splitlines() if len(parts) > 1 else []
 
+    anos, meses = _anos(page1_lines), _meses(page2_lines)
     return {
         "date":    _extract_date(text),
-        "annual":  _parse_indicators(page1_lines, _ANN_PATTERNS, _ANN_HOJ, _ANN_SEM, YEARS),
-        "monthly": _parse_indicators(page2_lines, _MON_PATTERNS, _MON_HOJ, _MON_SEM, MONTHS),
+        "years":   anos,
+        "months":  meses,
+        "annual":  _parse_indicators(page1_lines, _ANN_PATTERNS, _ANN_HOJ, _ANN_SEM, anos),
+        "monthly": _parse_indicators(page2_lines, _MON_PATTERNS, _MON_HOJ, _MON_SEM, meses),
     }

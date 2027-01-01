@@ -36,12 +36,9 @@ _KEY_METRICS = [
     ("PIB",    "% a.a.", "normal"),
 ]
 
-_MONTH_LABELS: dict[str, str] = {
-    "jun/2026": "Jun/2026",
-    "jul/2026": "Jul/2026",
-    "ago/2026": "Ago/2026",
-    "infl12m":  "Infl. 12m",
-}
+
+def _rotulo_mes(periodo: str) -> str:
+    return "Infl. 12m" if periodo == "infl12m" else periodo.capitalize()
 
 
 def _load() -> dict:
@@ -101,11 +98,12 @@ def main() -> None:
 
     st.divider()
 
-    # ── Destaques 2026 ────────────────────────────────────────────────────
-    st.subheader("Destaques — Expectativas para 2026")
+    # ── Destaques do ano ──────────────────────────────────────────────────
+    ano = data["years"][0]
+    st.subheader(f"Destaques — Expectativas para {ano}")
     cols = st.columns(4)
     for col, (name, unit, delta_color) in zip(cols, _KEY_METRICS):
-        entry = data["annual"].get(name, {}).get("2026", {})
+        entry = data["annual"].get(name, {}).get(ano, {})
         hoje  = entry.get("hoje", "-")
         ha1sem = entry.get("ha1sem", "-")
         with col:
@@ -125,11 +123,10 @@ def main() -> None:
     )
 
     with tab_anual:
-        years = ["2026", "2027", "2028", "2029"]
         rows = []
         for name, periods in data["annual"].items():
             row: dict = {"Indicador": name, "Unidade": _UNITS.get(name, "")}
-            for yr in years:
+            for yr in data["years"]:
                 row[yr] = _cell(periods, yr)
             rows.append(row)
 
@@ -143,8 +140,8 @@ def main() -> None:
         rows = []
         for name, periods in data["monthly"].items():
             row = {"Indicador": name}
-            for key, label in _MONTH_LABELS.items():
-                row[label] = _cell(periods, key)
+            for key in data["months"]:
+                row[_rotulo_mes(key)] = _cell(periods, key)
             rows.append(row)
 
         df = pd.DataFrame(rows).set_index("Indicador")
