@@ -63,3 +63,13 @@ def test_network_error_continues_to_next_day(tmp_path):
         result = fetch_focus(start=date(2026, 6, 22))
 
     assert result.name == "focus_2026-06-21.pdf"
+
+
+def test_pagina_de_erro_com_http_200_nao_vira_pdf(tmp_path):
+    respostas = [_resp(200, b"<html>manutencao</html>"), _resp(200, PDF)]
+    with patch("src.downloader.DATA_DIR", tmp_path), \
+         patch("src.downloader.requests.get", side_effect=respostas):
+        result = fetch_focus(start=date(2026, 6, 22))
+
+    assert result.name == "focus_2026-06-21.pdf"
+    assert not (tmp_path / "focus_2026-06-22.pdf").exists()

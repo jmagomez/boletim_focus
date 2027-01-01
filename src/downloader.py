@@ -12,7 +12,7 @@ MAX_LOOKBACK = 7
 _HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; BoletimFocus-Bot/1.0)"}
 
 
-def fetch_focus(start: date = None, max_lookback: int = MAX_LOOKBACK) -> Path:
+def fetch_focus(start: date | None = None, max_lookback: int = MAX_LOOKBACK) -> Path:
     """
     Baixa o PDF mais recente do Boletim Focus, partindo de `start` e
     recuando dia a dia até encontrá-lo (máximo `max_lookback` tentativas).
@@ -43,7 +43,8 @@ def fetch_focus(start: date = None, max_lookback: int = MAX_LOOKBACK) -> Path:
             log.warning("Erro de rede em %s: %s", url, exc)
             continue
 
-        if r.status_code == 200:
+        # Uma pagina de erro com HTTP 200 seria gravada como PDF e reaproveitada para sempre.
+        if r.status_code == 200 and r.content.startswith(b"%PDF"):
             dest.write_bytes(r.content)
             log.info("Baixado: %s (%.1f KB)", dest.name, len(r.content) / 1024)
             return dest

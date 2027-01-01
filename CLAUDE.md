@@ -14,10 +14,10 @@ sucessor. Um quarto repositório fazendo Focus é mais caro do que útil.
 ```
 src/downloader.py   acha e baixa o PDF da semana        (testado)
 src/extractor.py    PDF -> .txt com pdfplumber          (testado)
-src/parser.py       .txt -> medianas, por posição       (sem teste)
+src/parser.py       .txt -> medianas, por posição       (testado)
 src/dashboard.py    Streamlit sobre as medianas         (sem teste)
 src/baixar_focus.py script de linha de comando
-tests/              11 testes, nenhum toca a rede
+tests/              nenhum toca a rede
 ```
 
 Não existem, apesar do que a versão anterior deste arquivo afirmava:
@@ -55,8 +55,8 @@ Não há gate automático: `pytest` aqui é manual, e é o único que existe.
 
 - `src/parser.py` lê a tabela **por posição de coluna** (`_ANN_HOJ`,
   `_MON_SEM` e companhia). Mudança de layout do boletim desloca tudo em
-  silêncio, e não há teste cobrindo o parser. É o ponto mais frágil do
-  repositório.
+  silêncio. Os anos e os meses saem do cabeçalho do próprio boletim, e
+  `tests/test_parser.py` confere o PDF de 19/06/2026 e a virada do ano.
 - Os testes estão nomeados em inglês (`test_download_on_first_try`), contra a
   convenção de português do conjunto. Renomear exige só cuidado, não decisão.
 
