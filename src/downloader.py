@@ -9,7 +9,7 @@ BCB_URL = "https://www.bcb.gov.br/content/focus/focus/R{}.pdf"
 DATA_DIR = Path(__file__).parent.parent / "data"
 MAX_LOOKBACK = 7
 
-_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; BoletimFocus-Bot/1.0)"}
+_HEADERS = {"User-Agent": "boletim_focus/1.0 (+https://github.com/jmagomez/boletim_focus)"}
 
 
 def fetch_focus(start: date | None = None, max_lookback: int = MAX_LOOKBACK) -> Path:

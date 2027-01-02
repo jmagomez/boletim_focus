@@ -44,7 +44,7 @@ def _rotulo_mes(periodo: str) -> str:
 def _load() -> dict:
     pdfs = sorted(_DATA_DIR.glob("focus_*.pdf"), reverse=True)
     if not pdfs:
-        st.error("Nenhum PDF em data/. Execute: python src/baixar_focus.py")
+        st.error("Nenhum PDF em data/. Execute: python -m src.downloader")
         st.stop()
     return parse_focus(extract_text(pdfs[0]))
 

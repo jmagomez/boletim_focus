@@ -16,7 +16,6 @@ src/downloader.py   acha e baixa o PDF da semana        (testado)
 src/extractor.py    PDF -> .txt com pdfplumber          (testado)
 src/parser.py       .txt -> medianas, por posição       (testado)
 src/dashboard.py    Streamlit sobre as medianas         (sem teste)
-src/baixar_focus.py script de linha de comando
 tests/              nenhum toca a rede
 ```
 
@@ -43,7 +42,7 @@ Não existem, apesar do que a versão anterior deste arquivo afirmava:
 
 ```bash
 pip install -r requirements.txt
-python -m src.baixar_focus        # baixa o PDF da semana para data/
+python -m src.downloader        # baixa o PDF da semana para data/
 python -m src.extractor           # gera o .txt ao lado do PDF mais recente
 streamlit run src/dashboard.py    # painel das medianas
 pytest -q
