@@ -2,6 +2,7 @@ import pytest
 from datetime import date
 from unittest.mock import patch, MagicMock
 
+from src import downloader
 from src.downloader import fetch_focus
 
 
@@ -73,3 +74,9 @@ def test_pagina_de_erro_com_http_200_nao_vira_pdf(tmp_path):
 
     assert result.name == "focus_2026-06-21.pdf"
     assert not (tmp_path / "focus_2026-06-22.pdf").exists()
+
+
+def test_coleta_se_identifica_como_robo():
+    """Um dos dois baixadores se apresentava ao Banco Central como Chrome."""
+    agente = downloader._HEADERS["User-Agent"]
+    assert agente.startswith("boletim_focus/") and "Mozilla" not in agente

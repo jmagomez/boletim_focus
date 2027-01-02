@@ -13,9 +13,9 @@ a funcionar ponta a ponta de forma manual e **parou em junho de 2026**.
 | repositório | o que faz |
 |---|---|
 | [resumo-focus-public](https://github.com/jmagomez/resumo-focus-public) | a rotina em produção: baixa, resume, publica e envia, com seis workflows |
-| [resumo-focus](https://github.com/jmagomez/resumo-focus) | a versão em Routine do Claude Code, com CI e workflow de download |
 
-Se você chegou aqui procurando o resumo semanal do Focus, é um dos dois acima.
+Se você chegou aqui procurando o resumo semanal do Focus, é esse. O `resumo-focus`, a versão
+intermediária, está arquivado.
 
 ## O que sobreviveu, e ainda vale
 
@@ -39,7 +39,7 @@ já existe, página vazia, codificação do `.txt`.
 
 ```bash
 pip install -r requirements.txt
-python -m src.baixar_focus        # baixa o PDF da semana para data/
+python -m src.downloader        # baixa o PDF da semana para data/
 python -m src.extractor           # gera o .txt ao lado do PDF mais recente
 streamlit run src/dashboard.py    # painel das medianas
 pytest -q
